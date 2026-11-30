@@ -1,0 +1,62 @@
+# Stack complète CLAIMiDOC. Les secrets viennent du fichier .env (voir .env.example) : aucun secret dans ce fichier.
+x-backend: &backend
+  build: {context: ./backend}
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://claimidoc:${POSTGRES_PASSWORD}@postgres:5432/claimidoc
+    QDRANT_URL: http://qdrant:6333
+    CORPUS_DIR: /data/corpus
+    MCP_CLAIMS_SEED: /data/claims_history/claims.json
+    REFERENCE_PRICES: /data/reference/prix_pieces.json
+    MCP_URL: http://mcp:8765/mcp
+  volumes: ["./data:/data:ro"]
+  depends_on: {postgres: {condition: service_healthy}, qdrant: {condition: service_started}}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: claimidoc, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: claimidoc}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U claimidoc"], interval: 5s, retries: 10}
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports: ["6333:6333"]
+    volumes: ["qdrant:/qdrant/storage"]
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment: {MINIO_ROOT_USER: "${MINIO_ACCESS_KEY}", MINIO_ROOT_PASSWORD: "${MINIO_SECRET_KEY}"}
+    ports: ["9001:9001"]
+    volumes: ["minio:/data"]
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.16.2
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:///mlflow/mlflow.db --default-artifact-root /mlflow/artifacts
+    volumes: ["mlflow:/mlflow"]
+    ports: ["5000:5000"]
+  api:
+    <<: *backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+    depends_on: {postgres: {condition: service_healthy}, qdrant: {condition: service_started}, mcp: {condition: service_started}}
+  ingest:
+    <<: *backend
+    command: python -m app.ingestion.run_ingestion --corpus /data/corpus
+    profiles: ["tools"]    # docker compose run --rm ingest
+  mcp:
+    <<: *backend
+    command: python -m app.mcp_server.server
+    environment: {MCP_DB_PATH: /state/mcp_claims.sqlite3, MCP_CLAIMS_SEED: /data/claims_history/claims.json}
+    volumes: ["./data:/data:ro", "mcpstate:/state"]
+    # NB : non publié sur l'hôte ; accessible uniquement par le réseau Compose
+  bot:
+    <<: *backend
+    command: python -m app.bot.main
+    environment: {API_BASE_URL: "http://api:8000"}
+    depends_on: [api]
+  web:
+    build: {context: ./frontend}
+    environment: {FASTAPI_URL: "http://api:8000", AUTH_SECRET: "${AUTH_SECRET}", AUTH_TRUST_HOST: "true"}
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes: {pgdata: {}, qdrant: {}, minio: {}, mlflow: {}, mcpstate: {}}
