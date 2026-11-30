@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Design tokens CLAIMiDOC : seule source de valeurs de couleur du frontend ===== */
+:root {
+  --background: 220 25% 98%;
+  --foreground: 224 30% 12%;
+  --surface: 0 0% 100%;
+  --surface-2: 220 20% 96%;
+  --border: 220 16% 90%;
+  --muted: 220 18% 94%;
+  --muted-foreground: 222 12% 40%;
+  --primary: 243 75% 55%;          /* indigo */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 173 70% 32%;        /* teal */
+  --secondary-foreground: 0 0% 100%;
+  --success: 152 62% 33%;          /* validé */
+  --warning: 36 92% 38%;           /* à vérifier */
+  --danger: 0 72% 46%;             /* anomalie */
+  --ring: 243 75% 60%;
+  --glass: 0 0% 100% / 0.65;
+  --on-brand: 0 0% 100%;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px;
+  --shadow-1: 0 1px 2px hsl(224 30% 12% / 0.06);
+  --shadow-2: 0 4px 12px hsl(224 30% 12% / 0.08), 0 1px 3px hsl(224 30% 12% / 0.06);
+  --shadow-3: 0 16px 40px hsl(224 30% 12% / 0.14), 0 4px 12px hsl(224 30% 12% / 0.08);
+  --gradient-accent: linear-gradient(135deg, hsl(243 75% 58%), hsl(262 70% 56%));
+  --gradient-brand: radial-gradient(120% 90% at 0% 0%, hsl(243 80% 62%) 0%, hsl(224 60% 28%) 55%, hsl(173 60% 22%) 100%);
+  --chart-1: 243 75% 55%; --chart-2: 173 70% 32%; --chart-3: 36 92% 44%; --chart-4: 0 72% 50%;
+  color-scheme: light;
+}
+.dark {
+  --background: 226 28% 8%;
+  --foreground: 220 20% 95%;
+  --surface: 226 24% 11%;
+  --surface-2: 226 22% 14%;
+  --border: 226 18% 20%;
+  --muted: 226 20% 16%;
+  --muted-foreground: 220 12% 66%;
+  --primary: 243 90% 72%;
+  --primary-foreground: 226 28% 8%;
+  --secondary: 173 65% 48%;
+  --secondary-foreground: 226 28% 8%;
+  --success: 152 55% 50%;
+  --warning: 38 92% 58%;
+  --danger: 0 80% 66%;
+  --ring: 243 90% 72%;
+  --glass: 226 24% 11% / 0.6;
+  --shadow-1: 0 1px 2px hsl(0 0% 0% / 0.4);
+  --shadow-2: 0 6px 16px hsl(0 0% 0% / 0.4);
+  --shadow-3: 0 20px 48px hsl(0 0% 0% / 0.55);
+  --gradient-accent: linear-gradient(135deg, hsl(243 85% 66%), hsl(262 80% 64%));
+  --chart-1: 243 90% 72%; --chart-2: 173 65% 48%; --chart-3: 38 92% 58%; --chart-4: 0 80% 66%;
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground font-sans antialiased; line-height: 1.6; font-feature-settings: "cv11", "ss01"; }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+}
+@layer components {
+  .glass { background: hsl(var(--glass)); backdrop-filter: blur(14px) saturate(1.4); @apply border border-border shadow-elev-2; }
+  .mono { @apply font-mono text-[0.8125rem]; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
