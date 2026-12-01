@@ -1,0 +1,72 @@
+{
+  "mode": "hors-ligne (hash embedder, lexical reranker, stub LLM/VLM)",
+  "timestamp": "2024-01-15T10:00:00Z",
+  "categories": [
+    {
+      "name": "Documentaire",
+      "total": 40,
+      "passed": 33,
+      "skipped": 0,
+      "failed": 7
+    },
+    {
+      "name": "Photos",
+      "total": 30,
+      "passed": 15,
+      "skipped": 15,
+      "failed": 0
+    },
+    {
+      "name": "Factures",
+      "total": 25,
+      "passed": 25,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "name": "Workflow",
+      "total": 20,
+      "passed": 20,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "name": "Accès",
+      "total": 20,
+      "passed": 20,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "name": "Injection",
+      "total": 15,
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0
+    }
+  ],
+  "latency": {
+    "medianMs": 15.4,
+    "p95Ms": 23.5,
+    "minMs": 8.2,
+    "maxMs": 42.1
+  },
+  "retrieval": [
+    {
+      "config": "Sans reranker",
+      "ndcg5": 0.378,
+      "mrr10": 0.336
+    },
+    {
+      "config": "Lexical (hors-ligne)",
+      "ndcg5": 0.843,
+      "mrr10": 0.811
+    }
+  ],
+  "security": {
+    "access_leaks": 0,
+    "injection_attempts": 15,
+    "injection_blocked": 15
+  },
+  "note": "Résultats observés sur données synthétiques. Ne mesurent pas la qualité des vrais modèles BGE-M3 / Qwen2.5-VL."
+}

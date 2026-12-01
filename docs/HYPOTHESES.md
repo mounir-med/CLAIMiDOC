@@ -13,3 +13,12 @@ H22 Le serveur MCP ne consulte pas la table de sessions de l'API (révocation no
 H24 Les jetons d'approbation sont émis par l'API au moment de l'approbation humaine (hash relu côté serveur) ; en production, les clés `APPROVAL_SECRET` du backend et du serveur MCP doivent être identiques.
 H25 Jeu d'adaptation : requêtes générées par gabarits, vérité terrain issue du manifest (**vérifié par construction + contrôles automatiques**, pas par relecture humaine : relire ≥10 % avant d'en tirer des conclusions). H26 Tableau de bord frontend : données de démonstration (aucun endpoint d'agrégation).
 H27 Liaison Telegram : code à usage unique généré dans l'application ; le bot s'authentifie par clé de service et obtient un JWT court de l'utilisateur lié.
+
+
+## Phase 4 — Espace assuré
+H28 L'historique des sinistres accessible à l'assuré provient de `data/claims_history/claims.json` (même source que le seed MCP), lu via un dépôt en lecture seule distinct du serveur MCP. Les 3 outils MCP restent réservés aux gestionnaires/superviseurs.
+H29 Les sinistres affichés dans l'espace assuré ne contiennent que des champs non sensibles : claim_id, date, statut, label, montant TTC. Aucun détail de conversation, photo ou facture n'est exposé dans cet espace.
+
+
+## Phase 9 — Seuil d'escalade configurable  
+H30 Le seuil d'escalade est configuré via la variable ESCALATION_THRESHOLD_EUR (défaut 2500 EUR). Les documents synthétiques du corpus mentionnent des valeurs variables (2000/2500/3000 selon le guide) ; cette variabilité est intentionnelle pour représenter des règles métier évolutives. La valeur configurée prévaut sur le workflow. Corpus non régénéré (cf. H2 : documents synthétiques).

@@ -1,0 +1,17 @@
+{
+  "split": "test",
+  "embedder": "hash",
+  "note": "Résultats observés sur un jeu synthétique ; non généralisables.",
+  "results": {
+    "none": {
+      "nDCG@5": 0.3778,
+      "MRR@10": 0.3361,
+      "n_queries": 90
+    },
+    "lexical": {
+      "nDCG@5": 0.8428,
+      "MRR@10": 0.8111,
+      "n_queries": 90
+    }
+  }
+}

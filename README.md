@@ -277,13 +277,18 @@ Compare 3 configurations (sans reranker, initial, adapté) avec nDCG@5 et MRR@10
 
 Créés par `python scripts/seed_users.py`, tous avec le mot de passe `DEMO_USERS_PASSWORD` (`MotDePasseDemo2026` si vous avez repris l'exemple).
 
-| Identifiant | Rôle | Documents visibles | Actions |
-|---|---|---|---|
-| `alice.assure` | `assure` | public | poser des questions |
-| `gaspard.gestionnaire` | `gestionnaire` | public + interne | questions, photos/factures, historique, workflow, approbation (≤ 2 500 EUR) |
-| `sonia.superviseur` | `superviseur` | public + interne + restreint | tout, dont administration et approbation au-delà du seuil |
+| Identifiant | Rôle | Page d'accueil | Documents visibles | Actions |
+|---|---|---|---|---|
+| `alice.assure` | `assure` | `/assure` | public | poser des questions, consulter ses documents et sinistres |
+| `gaspard.gestionnaire` | `gestionnaire` | `/dashboard` | public + interne | questions, photos/factures, historique, workflow, approbation (≤ 2 500 EUR) |
+| `sonia.superviseur` | `superviseur` | `/supervisor` | public + interne + restreint | tout, dont administration, audit, évaluation et approbation au-delà du seuil |
 
-Toutes les permissions sont vérifiées **côté serveur** (FastAPI et serveur MCP), jamais dans le frontend ni dans le bot.
+**Expériences distinctes par rôle** :
+- **Assuré** : interface simplifiée avec assistant documentaire, liste de documents publics, et historique de sinistres en lecture seule (aucun accès à l'administration ou aux dossiers internes).
+- **Gestionnaire** : tableau de bord, instruction de dossiers, approbation jusqu'à 2 500 EUR (au-delà, escalade vers superviseur), accès aux données d'évaluation.
+- **Superviseur** : vue d'ensemble de l'activité (audit, KPI), file d'escalade, accès à l'administration et approbation sans limite.
+
+Toutes les permissions sont vérifiées **côté serveur** (FastAPI et serveur MCP), jamais dans le frontend ni dans le bot. Le frontend masque les éléments non autorisés par ergonomie, mais le serveur reste la seule source de vérité.
 
 ---
 
@@ -291,12 +296,33 @@ Toutes les permissions sont vérifiées **côté serveur** (FastAPI et serveur M
 
 ### Interface web
 
-1. **Connexion** → tableau de bord (données de démonstration) → ouvrir le dossier **D-42**.
-2. **Conversation** : « Quelle est la franchise en cas de bris de pare-chocs ? » → réponse avec puces de citation (article, page). Survolez une puce pour l'extrait exact ; cliquez pour ouvrir le PDF à la bonne page.
-3. **Photos** : glissez-déposez ; une photo floue ou trop petite déclenche un message de clarification.
-4. **Instruction du dossier** : renseignez contrat (`P-1001`), date, nature, facture (JSON) → *Lancer l'analyse* : cohérence, score de risque indicatif, brouillon avec calcul détaillé.
-5. **Approbation** : *Approuver…* affiche le hash du contenu ; saisissez ses 8 premiers caractères pour confirmer.
-6. **Ctrl/⌘ + K** : palette de commandes ; bouton lune/soleil : thème clair/sombre.
+Chaque rôle a son propre espace :
+
+#### Espace assuré (`/assure`)
+1. **Connexion avec `alice.assure`** → accueil personnalisé avec numéro de contrat
+2. **Assistant documentaire** : posez des questions sur votre contrat, les réponses incluent des citations cliquables
+3. **Mes documents** : liste des documents publics de votre contrat
+4. **Mes sinistres** : historique en lecture seule de vos sinistres déclarés
+
+#### Espace gestionnaire (`/dashboard` et `/claims/[id]`)
+1. **Connexion avec `gaspard.gestionnaire`** → tableau de bord → ouvrir le dossier **D-42**
+2. **Conversation** : « Quelle est la franchise en cas de bris de pare-chocs ? » → réponse avec puces de citation (article, page). Survolez une puce pour l'extrait exact ; cliquez pour ouvrir le PDF à la bonne page
+3. **Photos** : glissez-déposez ; une photo floue ou trop petite déclenche un message de clarification
+4. **Instruction du dossier** : renseignez contrat (`P-1001`), date, nature, facture (JSON) → *Lancer l'analyse* : cohérence, score de risque indicatif, brouillon avec calcul détaillé
+5. **Approbation** : *Approuver…* affiche le hash du contenu ; saisissez ses 8 premiers caractères pour confirmer (si montant ≤ 2 500 EUR)
+6. **Évaluation** : accès aux métriques observées du système
+
+#### Espace superviseur (`/supervisor`)
+1. **Connexion avec `sonia.superviseur`** → vue d'ensemble de l'activité
+2. **KPI d'équipe** : dossiers en cours, taux d'escalade, temps moyen (données de démonstration)
+3. **File d'escalade** : dossiers nécessitant une approbation superviseur (> 2 500 EUR)
+4. **Activité récente** : journal d'audit en temps réel (actions, utilisateurs, issues)
+5. **Administration** : gestion des utilisateurs, rôles, sessions
+
+#### Commun à tous
+- **Ctrl/⌘ + K** : palette de commandes (destinations adaptées au rôle)
+- **Bouton lune/soleil** : thème clair/sombre
+- **Menu latéral** : affiche le nom d'utilisateur et le rôle actuel
 
 ### Bot Telegram
 
